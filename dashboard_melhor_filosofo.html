@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Interativo: Evidências sobre o Melhor Filósofo</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-purple: #a855f7;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 24px;
+            gap: 16px;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .badge-schema {
+            background-color: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Filtros */
+        .filters-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            background-color: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        select, input[type="text"] {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .btn-reset {
+            align-self: flex-end;
+            background-color: var(--bg-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            height: 38px;
+        }
+
+        .btn-reset:hover {
+            background-color: #475569;
+        }
+
+        /* KPIs */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .kpi-title {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .kpi-sub {
+            font-size: 0.8rem;
+            color: var(--accent-emerald);
+            margin-top: 6px;
+        }
+
+        /* Navegação por Abas */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+        }
+
+        .tab-btn.active {
+            background-color: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Grid de Gráficos */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 600px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .chart-card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .chart-card p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        /* Barras CSS Customizadas */
+        .bar-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .bar-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .bar-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .bar-label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .bar-val {
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 10px;
+            background-color: var(--bg-primary);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s ease-out;
+        }
+
+        /* Tabelas */
+        .table-container {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.88rem;
+        }
+
+        th {
+            background-color: rgba(15, 23, 42, 0.6);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        tr:hover td {
+            background-color: rgba(51, 65, 85, 0.4);
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .pill-blue { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); }
+        .pill-purple { background: rgba(168, 85, 247, 0.15); color: var(--accent-purple); }
+        .pill-emerald { background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); }
+        .pill-amber { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
+        .pill-rose { background: rgba(244, 63, 94, 0.15); color: var(--accent-rose); }
+
+        a.ext-link {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        a.ext-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Cards de Teses e Filósofos */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        .info-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .info-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .info-card h4 {
+            font-size: 1.05rem;
+            color: var(--text-primary);
+        }
+
+        .info-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid rgba(51, 65, 85, 0.5);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .alert-box {
+            background-color: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid var(--accent-amber);
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 24px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .alert-box strong {
+            color: var(--accent-amber);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>Evidências sobre o "Melhor" Filósofo</h1>
+            <p>Painel analítico interativo baseado no modelo relacional normalizado (Estatísticas, Fontes, Filósofos e Teses)</p>
+        </div>
+        <div class="badge-schema">Modelo Relacional: 1 Fato + 3 Dimensões</div>
+    </header>
+
+    <!-- Barra de Filtros Globais -->
+    <div class="filters-bar">
+        <div class="filter-group">
+            <label for="filter-periodo">Período Histórico</label>
+            <select id="filter-periodo">
+                <option value="ALL">Todos os Períodos</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="filter-tipo-fonte">Tipo de Fonte</label>
+            <select id="filter-tipo-fonte">
+                <option value="ALL">Todos os Tipos</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="filter-filosofo">Filósofo</label>
+            <select id="filter-filosofo">
+                <option value="ALL">Todos os Filósofos</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="filter-busca">Busca Textual</label>
+            <input type="text" id="filter-busca" placeholder="Ex: Platão, Scopus, Justiça...">
+        </div>
+        <button class="btn-reset" id="btn-reset">Limpar Filtros</button>
+    </div>
+
+    <!-- KPIs Dinâmicos -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-title">Evidências Filtradas</div>
+            <div class="kpi-value" id="kpi-evidencias">0</div>
+            <div class="kpi-sub">Registros na tabela fato</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Filósofo Mais Recorrente</div>
+            <div class="kpi-value" id="kpi-top-filosofo">-</div>
+            <div class="kpi-sub" id="kpi-top-filosofo-sub">0 aparições nos rankings</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Líderes em 1º Lugar</div>
+            <div class="kpi-value" id="kpi-primeiro-lugar">0</div>
+            <div class="kpi-sub">Menções como nº 1 ou destaque máximo</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Fontes Catalogadas</div>
+            <div class="kpi-value" id="kpi-fontes">0</div>
+            <div class="kpi-sub">Artigos, enquetes, bases e reportagens</div>
+        </div>
+    </div>
+
+    <!-- Navegação por Abas -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-visao">Visão Geral & Gráficos</button>
+        <button class="tab-btn" data-tab="tab-evidencias">Tabela Fato (Estatísticas)</button>
+        <button class="tab-btn" data-tab="tab-filosofos">Dimensão Filósofos</button>
+        <button class="tab-btn" data-tab="tab-fontes">Dimensão Fontes & Bases</button>
+        <button class="tab-btn" data-tab="tab-teses">Teses & Teorias</button>
+    </div>
+
+    <!-- ABA 1: Visão Geral -->
+    <div id="tab-visao" class="tab-content active">
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>Frequência de Aparição nos Rankings e Estudos</h3>
+                <p>Número de vezes que cada filósofo aparece nas evidências selecionadas</p>
+                <div class="bar-list" id="chart-frequencia"></div>
+            </div>
+            <div class="chart-card">
+                <h3>Distribuição por Período Histórico</h3>
+                <p>Proporção de citações e métricas conforme a era do pensador</p>
+                <div class="bar-list" id="chart-periodos"></div>
+            </div>
+            <div class="chart-card">
+                <h3>Destaques Quantitativos Específicos</h3>
+                <p>Métricas numéricas diretas extraídas dos estudos (Citações SEP e Votos BBC)</p>
+                <div class="bar-list" id="chart-metricas"></div>
+            </div>
+            <div class="chart-card">
+                <h3>Evidências por Tipo de Fonte</h3>
+                <p>Origem metodológica dos dados (Bibliometria vs. Opinião vs. Imprensa)</p>
+                <div class="bar-list" id="chart-fontes"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 2: Tabela Fato -->
+    <div id="tab-evidencias" class="tab-content">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Filósofo</th>
+                        <th>Posição / Destaque</th>
+                        <th>Métrica / Valor</th>
+                        <th>Fonte</th>
+                        <th>Tipo</th>
+                        <th>Observação</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-evidencias"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ABA 3: Dimensão Filósofos -->
+    <div id="tab-filosofos" class="tab-content">
+        <div class="cards-grid" id="grid-filosofos"></div>
+    </div>
+
+    <!-- ABA 4: Dimensão Fontes -->
+    <div id="tab-fontes" class="tab-content">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Título da Fonte / Base</th>
+                        <th>Tipo</th>
+                        <th>Ano</th>
+                        <th>Metodologia & Amostra</th>
+                        <th>Acesso</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-fontes"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ABA 5: Teses e Teorias -->
+    <div id="tab-teses" class="tab-content">
+        <div class="cards-grid" id="grid-teses"></div>
+    </div>
+
+    <div class="alert-box">
+        <strong>Nota Metodológica (Viés de Representação):</strong> Conforme documentado na dimensão de teses, a quase totalidade das bases de dados bibliométricas e enquetes acadêmicas possui forte viés ocidental e anglófono, sub-representando pensadores fundamentais das tradições orientais (Confúcio, Lao Tsé, Nagarjuna), islâmicas (Avicena, Averróis) e filósofas mulheres.
+    </div>
+</div>
+
+<script>
+// Dados Normalizados Embutidos (Extraídos diretamente das tabelas do Excel)
+const dimFilosofos = [
+    { id: "FIL-01", nome: "Platão", nascimento_morte: "c. 428–348 a.C.", periodo: "Antiguidade", tradicao: "Ocidental (Grega)", teoria: "Teoria das Ideias / Formas", obra: "A República" },
+    { id: "FIL-02", nome: "Aristóteles", nascimento_morte: "384–322 a.C.", periodo: "Antiguidade", tradicao: "Ocidental (Grega)", teoria: "Lógica Formal, Ética das Virtudes, Empirismo", obra: "Ética a Nicômaco / Organon" },
+    { id: "FIL-03", nome: "Sócrates", nascimento_morte: "c. 470–399 a.C.", periodo: "Antiguidade", tradicao: "Ocidental (Grega)", teoria: "Maiêutica e Ética Socrática", obra: "Diálogos Socráticos (via Platão)" },
+    { id: "FIL-04", nome: "Cícero", nascimento_morte: "106–43 a.C.", periodo: "Antiguidade", tradicao: "Ocidental (Romana)", teoria: "Estoicismo Eclético e Direito Natural", obra: "Dos Deveres (De Officiis)" },
+    { id: "FIL-05", nome: "René Descartes", nascimento_morte: "1596–1650", periodo: "Modernidade", tradicao: "Ocidental (Racionalismo)", teoria: "Dualismo Cartesiano e Dúvida Metódica", obra: "Meditações Metafísicas" },
+    { id: "FIL-06", nome: "Gottfried Wilhelm Leibniz", nascimento_morte: "1646–1716", periodo: "Modernidade", tradicao: "Ocidental (Racionalismo)", teoria: "Monadologia e Cálculo Infinitesimal", obra: "Monadologia" },
+    { id: "FIL-07", nome: "David Hume", nascimento_morte: "1711–1776", periodo: "Modernidade", tradicao: "Ocidental (Empirismo)", teoria: "Ceticismo Empírico e Problema da Indução", obra: "Investigação sobre o Entendimento Humano" },
+    { id: "FIL-08", nome: "Immanuel Kant", nascimento_morte: "1724–1804", periodo: "Modernidade", tradicao: "Ocidental (Idealismo)", teoria: "Idealismo Transcendental e Imperativo Categórico", obra: "Crítica da Razão Pura" },
+    { id: "FIL-09", nome: "Georg Wilhelm Friedrich Hegel", nascimento_morte: "1770–1831", periodo: "Modernidade", tradicao: "Ocidental (Idealismo)", teoria: "Dialética Histórica e Idealismo Absoluto", obra: "Fenomenologia do Espírito" },
+    { id: "FIL-10", nome: "Karl Marx", nascimento_morte: "1818–1883", periodo: "Sec. XIX / Contemporâneo", tradicao: "Ocidental (Materialismo)", teoria: "Materialismo Histórico e Dialético", obra: "O Capital" },
+    { id: "FIL-11", nome: "Ludwig Wittgenstein", nascimento_morte: "1889–1951", periodo: "Contemporâneo", tradicao: "Ocidental (Analítica)", teoria: "Filosofia da Linguagem e Jogos de Linguagem", obra: "Tractatus Logico-Philosophicus" },
+    { id: "FIL-12", nome: "W.V.O. Quine", nascimento_morte: "1908–2000", periodo: "Contemporâneo", tradicao: "Ocidental (Analítica)", teoria: "Naturalismo Epistemológico e Crítica ao Empirismo", obra: "Dois Dogmas do Empirismo" },
+    { id: "FIL-13", nome: "John Rawls", nascimento_morte: "1921–2002", periodo: "Contemporâneo", tradicao: "Ocidental (Política)", teoria: "Justiça como Equidade e Véu da Ignorância", obra: "Uma Teoria da Justiça" },
+    { id: "FIL-14", nome: "Hilary Putnam", nascimento_morte: "1926–2016", periodo: "Contemporâneo", tradicao: "Ocidental (Analítica)", teoria: "Funcionalismo e Externalismo Semântico", obra: "Razão, Verdade e História" },
+    { id: "FIL-15", nome: "Saul Kripke", nascimento_morte: "1940–2022", periodo: "Contemporâneo", tradicao: "Ocidental (Analítica)", teoria: "Semântica de Mundos Possíveis e Designadores Rígidos", obra: "O Nomear e a Necessidade" },
+    { id: "FIL-16", nome: "David K. Lewis", nascimento_morte: "1941–2001", periodo: "Contemporâneo", tradicao: "Ocidental (Analítica)", teoria: "Realismo Modal", obra: "Sobre a Pluralidade dos Mundos" }
+];
+
+const dimFontes = [
+    { id: "FNT-01", titulo: "The most influential philosophers in Wikipedia: a multicultural analysis (arXiv)", tipo: "Artigo Científico", ano: "2025", metodologia: "Algoritmos PageRank e CheiRank em 9 idiomas (Theta-score)", url: "https://arxiv.org/html/2507.06034v1" },
+    { id: "FNT-02", titulo: "Mapeamento de Citações na Stanford Encyclopedia of Philosophy (Schwitzgebel & Jackson)", tipo: "Estudo Bibliométrico", ano: "2024–2025", metodologia: "Contagem de verbetes citando autores nascidos a partir de 1900", url: "https://plato.stanford.edu/" },
+    { id: "FNT-03", titulo: "Citation Rankings of Philosophers Based on Scopus Data (Daily Nous / Ioannidis et al.)", tipo: "Estudo Bibliométrico", ano: "2021", metodologia: "Índice h e citações em periódicos na base Scopus/Elsevier", url: "https://dailynous.com/2021/11/29/citation-rankings-of-philosophers-scopus-data/" },
+    { id: "FNT-04", titulo: "The 20 'Most Important' Philosophers of All Time (Leiter Reports)", tipo: "Enquete Acadêmica", ano: "2009", metodologia: "Votação com ~900 filósofos profissionais (Método de Condorcet)", url: "https://leiterreports.com/2009/05/18/the-20-most-important-philosophers-of-all-time/" },
+    { id: "FNT-05", titulo: "Twenty-First Anniversary Survey (Revista Philosophy Now)", tipo: "Enquete Especializada", ano: "2012", metodologia: "Pesquisa com acadêmicos e estudantes de pós-graduação", url: "https://philosophynow.org/issues/93/Twenty-First_Anniversary_Survey" },
+    { id: "FNT-06", titulo: "Greatest Philosopher Vote (BBC Radio 4 - In Our Time)", tipo: "Votação Popular", ano: "2005", metodologia: "Enquete aberta com mais de 30.000 ouvintes", url: "https://www.bbc.co.uk/radio4/history/inourtime/greatest_philosopher_vote_result.shtml" },
+    { id: "FNT-07", titulo: "2020 PhilPapers Survey (Bourget & Chalmers)", tipo: "Pesquisa Acadêmica", ano: "2020", metodologia: "Levantamento de identificação filosófica entre acadêmicos", url: "https://survey2020.philpeople.org/" },
+    { id: "FNT-08", titulo: "'Aristóteles não é simplesmente o filósofo mais importante...' (BBC News Brasil)", tipo: "Reportagem", ano: "2025", metodologia: "Entrevista/análise com o historiador John Sellars", url: "https://www.bbc.com/portuguese/articles/ckgnlw05d0yo" },
+    { id: "FNT-09", titulo: "The thinking person's favourite thinkers (The Guardian / Philosophers' Magazine)", tipo: "Reportagem / Enquete", ano: "2001", metodologia: "Pesquisa com >1.000 filósofos e estudantes sobre maiores obras", url: "https://www.theguardian.com/uk/2001/sep/07/books.humanities" },
+    { id: "FNT-10", titulo: "The 100 Most Influential Philosophers of All Time (Britannica / Brian Duignan)", tipo: "Livro / Catálogo", ano: "2010", metodologia: "Curadoria enciclopédica histórico-filosófica", url: "https://philpapers.org/rec/DUITM" },
+    { id: "FNT-11", titulo: "Os 10 filósofos mais importantes da história (Revista Superinteressante)", tipo: "Reportagem", ano: "2018", metodologia: "Síntese de divulgação científica e historiográfica", url: "https://super.abril.com.br/mundo-estranho/os-10-filosofos-mais-importantes-da-historia/" },
+    { id: "FNT-12", titulo: "PhilPapers", tipo: "Base de Dados", ano: "Contínuo", metodologia: "Maior índice bibliográfico global de filosofia", url: "https://philpapers.org/" },
+    { id: "FNT-13", titulo: "Stanford Encyclopedia of Philosophy (SEP)", tipo: "Base de Dados", ano: "Contínuo", metodologia: "Enciclopédia acadêmica revisada por pares", url: "https://plato.stanford.edu/" },
+    { id: "FNT-14", titulo: "Web of Science / Scopus", tipo: "Base de Dados", ano: "Contínuo", metodologia: "Bases multidisciplinares de citações e índice h", url: "https://www.scopus.com/" },
+    { id: "FNT-15", titulo: "Internet Encyclopedia of Philosophy (IEP)", tipo: "Base de Dados", ano: "Contínuo", metodologia: "Enciclopédia acadêmica de acesso aberto", url: "https://iep.utm.edu/" }
+];
+
+const fatoEvidencias = [
+    { id: "EVD-01", id_filosofo: "FIL-02", id_fonte: "FNT-01", posicao: "1º Lugar", valor: "Theta-score #1 (9 idiomas)", isTop1: true, obs: "Líder global na rede multicultural da Wikipédia" },
+    { id: "EVD-02", id_filosofo: "FIL-01", id_fonte: "FNT-01", posicao: "2º Lugar", valor: "Theta-score #2", isTop1: false, obs: "Segundo maior impacto estrutural na Wikipédia" },
+    { id: "EVD-03", id_filosofo: "FIL-10", id_fonte: "FNT-01", posicao: "3º Lugar", valor: "Theta-score #3", isTop1: false, obs: "Terceiro pensador mais influente na análise multicultural" },
+    { id: "EVD-04", id_filosofo: "FIL-08", id_fonte: "FNT-01", posicao: "4º Lugar", valor: "Theta-score #4", isTop1: false, obs: "Quarto lugar no ranking global PageRank/CheiRank" },
+    { id: "EVD-05", id_filosofo: "FIL-04", id_fonte: "FNT-01", posicao: "5º Lugar", valor: "Theta-score #5", isTop1: false, obs: "Destaque pela influência na tradição romana e retórica" },
+    { id: "EVD-06", id_filosofo: "FIL-16", id_fonte: "FNT-02", posicao: "1º Lugar (Pós-1900)", valor: "307 verbetes SEP", numVal: 307, metricType: "SEP", isTop1: true, obs: "Autor nascido após 1900 mais citado na Stanford Encyclopedia" },
+    { id: "EVD-07", id_filosofo: "FIL-12", id_fonte: "FNT-02", posicao: "2º Lugar (Pós-1900)", valor: "2º mais citado na SEP", numVal: 265, metricType: "SEP_EST", isTop1: false, obs: "Segundo filósofo contemporâneo mais citado na SEP" },
+    { id: "EVD-08", id_filosofo: "FIL-14", id_fonte: "FNT-02", posicao: "3º Lugar (Pós-1900)", valor: "3º mais citado na SEP", numVal: 240, metricType: "SEP_EST", isTop1: false, obs: "Terceiro filósofo contemporâneo mais citado na SEP" },
+    { id: "EVD-09", id_filosofo: "FIL-13", id_fonte: "FNT-02", posicao: "1º Lugar (Obra Pós-1900)", valor: "Obra mais citada (SEP)", isTop1: true, obs: "'Uma Teoria da Justiça' é a obra mais citada do período" },
+    { id: "EVD-10", id_filosofo: "FIL-01", id_fonte: "FNT-04", posicao: "1º Lugar", valor: "Vencedor Condorcet (~900 votos)", isTop1: true, obs: "Eleito o mais importante por filósofos profissionais" },
+    { id: "EVD-11", id_filosofo: "FIL-02", id_fonte: "FNT-04", posicao: "2º Lugar", valor: "Top 2 (Condorcet)", isTop1: false, obs: "Segundo lugar na enquete acadêmica Leiter Reports" },
+    { id: "EVD-12", id_filosofo: "FIL-08", id_fonte: "FNT-04", posicao: "3º Lugar", valor: "Top 3 (Condorcet)", isTop1: false, obs: "Terceiro lugar entre filósofos profissionais" },
+    { id: "EVD-13", id_filosofo: "FIL-07", id_fonte: "FNT-04", posicao: "4º Lugar", valor: "Top 4 (Condorcet)", isTop1: false, obs: "Quarto lugar na enquete Leiter Reports" },
+    { id: "EVD-14", id_filosofo: "FIL-05", id_fonte: "FNT-04", posicao: "5º Lugar", valor: "Top 5 (Condorcet)", isTop1: false, obs: "Quinto lugar na enquete Leiter Reports" },
+    { id: "EVD-15", id_filosofo: "FIL-02", id_fonte: "FNT-05", posicao: "1º Lugar (Histórico)", valor: "1º na Philosophy Now", isTop1: true, obs: "Líder entre pensadores históricos na pesquisa da revista" },
+    { id: "EVD-16", id_filosofo: "FIL-08", id_fonte: "FNT-05", posicao: "2º Lugar (Histórico)", valor: "2º na Philosophy Now", isTop1: false, obs: "À frente de Platão na pesquisa da Philosophy Now" },
+    { id: "EVD-17", id_filosofo: "FIL-01", id_fonte: "FNT-05", posicao: "3º Lugar (Histórico)", valor: "3º na Philosophy Now", isTop1: false, obs: "Terceiro lugar entre pensadores históricos" },
+    { id: "EVD-18", id_filosofo: "FIL-15", id_fonte: "FNT-05", posicao: "1º Lugar (Vivos)", valor: "1º entre filósofos vivos (2012)", isTop1: true, obs: "Liderou a categoria de filósofos contemporâneos vivos" },
+    { id: "EVD-19", id_filosofo: "FIL-10", id_fonte: "FNT-06", posicao: "1º Lugar (Voto Popular)", valor: "27,9% dos votos (>30 mil)", numVal: 27.9, metricType: "BBC", isTop1: true, obs: "Vencedor absoluto na votação popular da BBC Radio 4" },
+    { id: "EVD-20", id_filosofo: "FIL-07", id_fonte: "FNT-06", posicao: "2º Lugar (Voto Popular)", valor: "2º na BBC Radio 4", isTop1: false, obs: "Segundo colocado na preferência dos ouvintes da BBC" },
+    { id: "EVD-21", id_filosofo: "FIL-11", id_fonte: "FNT-06", posicao: "3º Lugar (Voto Popular)", valor: "3º na BBC Radio 4", isTop1: false, obs: "Terceiro colocado na votação popular da BBC" },
+    { id: "EVD-22", id_filosofo: "FIL-05", id_fonte: "FNT-07", posicao: "Destaque Identificação", valor: "Crescimento em 2020", isTop1: false, obs: "Aumento de identificação entre acadêmicos no PhilPapers" },
+    { id: "EVD-23", id_filosofo: "FIL-16", id_fonte: "FNT-07", posicao: "Destaque Identificação", valor: "Crescimento em 2020", isTop1: false, obs: "Forte identificação na filosofia analítica contemporânea" },
+    { id: "EVD-24", id_filosofo: "FIL-06", id_fonte: "FNT-07", posicao: "Destaque Identificação", valor: "Crescimento em 2020", isTop1: false, obs: "Crescimento na identificação acadêmica em 2020" },
+    { id: "EVD-25", id_filosofo: "FIL-10", id_fonte: "FNT-07", posicao: "Destaque Identificação", valor: "Crescimento em 2020", isTop1: false, obs: "Expansão na identificação filosófica em 2020" },
+    { id: "EVD-26", id_filosofo: "FIL-02", id_fonte: "FNT-08", posicao: "Destaque Central", valor: "Protagonista da matéria", isTop1: true, obs: "Tese de John Sellars: ser humano mais importante que já viveu" },
+    { id: "EVD-27", id_filosofo: "FIL-01", id_fonte: "FNT-09", posicao: "1º Lugar (Obra)", valor: "'A República' (#1)", isTop1: true, obs: "Eleita a maior obra filosófica por >1.000 pesquisados" },
+    { id: "EVD-28", id_filosofo: "FIL-03", id_fonte: "FNT-11", posicao: "Pilar Histórico", valor: "Tríade Grega", isTop1: false, obs: "Consolidado como fundamento da filosofia ocidental" },
+    { id: "EVD-29", id_filosofo: "FIL-09", id_fonte: "FNT-11", posicao: "Pilar Moderno", valor: "Cânone Moderno", isTop1: false, obs: "Consolidado entre os pilares da modernidade" }
+];
+
+const dimTeses = [
+    { id: "TES-01", titulo: "Fundação da Ciência e Lógica Ocidental", autor: "Aristóteles (via John Sellars)", categoria: "Impacto Histórico", descricao: "A sistematização da lógica formal, ética das virtudes e método empírico por Aristóteles moldou as bases da ciência moderna e do pensamento ocidental." },
+    { id: "TES-02", titulo: "Notas de Rodapé a Platão", autor: "Platão (consenso historiográfico)", categoria: "Metafísica e Política", descricao: "A obra 'A República' e a Teoria das Formas estabelecem os problemas centrais da epistemologia, ética e filosofia política ocidental." },
+    { id: "TES-03", titulo: "A Virada Copernicana na Filosofia", autor: "Immanuel Kant", categoria: "Epistemologia e Ética", descricao: "A síntese entre racionalismo e empirismo na 'Crítica da Razão Pura' redefiniu os limites do conhecimento humano e a ética deontológica." },
+    { id: "TES-04", titulo: "Praxis e Transformação Social", autor: "Karl Marx", categoria: "Filosofia Política e Social", descricao: "O impacto prático do materialismo histórico explica a liderança absoluta de Marx em votações populares (como a da BBC) e redes multiculturais." },
+    { id: "TES-05", titulo: "Hegemonia Analítica Contemporânea", autor: "David K. Lewis, Quine, Rawls e Kripke", categoria: "Bibliometria Moderna", descricao: "Nas métricas acadêmicas pós-1900 (SEP e Scopus), a filosofia analítica anglo-americana domina o volume de citações e debates técnicos." },
+    { id: "TES-06", titulo: "Viés Ocidental e Anglófono nas Métricas", autor: "Nota Metodológica Crítica", categoria: "Crítica Metodológica", descricao: "Bases de dados e enquetes acadêmicas apresentam forte viés ocidental e anglófono, sub-representando tradições orientais (Confúcio, Lao Tsé), islâmicas (Avicena, Averróis) e filósofas mulheres." }
+];
+
+// Mapas de Lookup Rápido
+const mapFilosofos = Object.fromEntries(dimFilosofos.map(f => [f.id, f]));
+const mapFontes = Object.fromEntries(dimFontes.map(f => [f.id, f]));
+
+// Inicializar Filtros
+function initFilters() {
+    const selPeriodo = document.getElementById('filter-periodo');
+    const periodos = [...new Set(dimFilosofos.map(f => f.periodo))];
+    periodos.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        selPeriodo.appendChild(opt);
+    });
+
+    const selTipo = document.getElementById('filter-tipo-fonte');
+    const tipos = [...new Set(dimFontes.map(f => f.tipo))];
+    tipos.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = t;
+        selTipo.appendChild(opt);
+    });
+
+    const selFil = document.getElementById('filter-filosofo');
+    [...dimFilosofos].sort((a, b) => a.nome.localeCompare(b.nome)).forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = f.id;
+        opt.textContent = f.nome;
+        selFil.appendChild(opt);
+    });
+}
+
+// Lógica de Filtragem
+function getFilteredData() {
+    const periodo = document.getElementById('filter-periodo').value;
+    const tipoFonte = document.getElementById('filter-tipo-fonte').value;
+    const filosofoId = document.getElementById('filter-filosofo').value;
+    const busca = document.getElementById('filter-busca').value.toLowerCase().trim();
+
+    return fatoEvidencias.filter(evd => {
+        const fil = mapFilosofos[evd.id_filosofo];
+        const fnt = mapFontes[evd.id_fonte];
+
+        if (periodo !== 'ALL' && fil.periodo !== periodo) return false;
+        if (tipoFonte !== 'ALL' && fnt.tipo !== tipoFonte) return false;
+        if (filosofoId !== 'ALL' && fil.id !== filosofoId) return false;
+
+        if (busca) {
+            const textoCompleto = `${fil.nome} ${fil.periodo} ${fil.teoria} ${fil.obra} ${fnt.titulo} ${fnt.tipo} ${evd.posicao} ${evd.valor} ${evd.obs}`.toLowerCase();
+            if (!textoCompleto.includes(busca)) return false;
+        }
+        return true;
+    });
+}
+
+// Renderização de Barras
+function renderBarChart(containerId, items, colorHex) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+
+    if (items.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.85rem;">Nenhum dado para os filtros selecionados.</p>';
+        return;
+    }
+
+    const maxVal = Math.max(...items.map(i => i.value), 1);
+
+    items.forEach(item => {
+        const pct = Math.round((item.value / maxVal) * 100);
+        const div = document.createElement('div');
+        div.className = 'bar-item';
+        div.innerHTML = `
+            <div class="bar-header">
+                <span class="bar-label">${item.label}</span>
+                <span class="bar-val">${item.displayValue}</span>
+            </div>
+            <div class="bar-track">
+                <div class="bar-fill" style="width: ${pct}%; background-color: ${item.color || colorHex};"></div>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+// Atualizar todo o Dashboard
+function updateDashboard() {
+    const filtered = getFilteredData();
+
+    // 1. KPIs
+    document.getElementById('kpi-evidencias').textContent = filtered.length;
+
+    const countByFil = {};
+    filtered.forEach(e => {
+        countByFil[e.id_filosofo] = (countByFil[e.id_filosofo] || 0) + 1;
+    });
+
+    const sortedFil = Object.entries(countByFil).sort((a, b) => b[1] - a[1]);
+    if (sortedFil.length > 0) {
+        const topFil = mapFilosofos[sortedFil[0][0]];
+        document.getElementById('kpi-top-filosofo').textContent = topFil.nome;
+        document.getElementById('kpi-top-filosofo-sub').textContent = `${sortedFil[0][1]} aparições nos rankings`;
+    } else {
+        document.getElementById('kpi-top-filosofo').textContent = '-';
+        document.getElementById('kpi-top-filosofo-sub').textContent = '0 aparições';
+    }
+
+    const top1Count = filtered.filter(e => e.isTop1).length;
+    document.getElementById('kpi-primeiro-lugar').textContent = top1Count;
+
+    const uniqueFontes = new Set(filtered.map(e => e.id_fonte));
+    document.getElementById('kpi-fontes').textContent = uniqueFontes.size || dimFontes.length;
+
+    // 2. Gráfico Frequência por Filósofo
+    const freqItems = sortedFil.slice(0, 8).map(([id, count]) => ({
+        label: mapFilosofos[id].nome,
+        value: count,
+        displayValue: `${count} ${count === 1 ? 'menção' : 'menções'}`
+    }));
+    renderBarChart('chart-frequencia', freqItems, '#38bdf8');
+
+    // 3. Gráfico por Período Histórico
+    const countByPeriodo = {};
+    filtered.forEach(e => {
+        const p = mapFilosofos[e.id_filosofo].periodo;
+        countByPeriodo[p] = (countByPeriodo[p] || 0) + 1;
+    });
+    const periodoItems = Object.entries(countByPeriodo)
+        .sort((a, b) => b[1] - a[1])
+        .map(([periodo, count]) => ({
+            label: periodo,
+            value: count,
+            displayValue: `${count} (${Math.round((count / filtered.length) * 100)}%)`
+        }));
+    renderBarChart('chart-periodos', periodoItems, '#a855f7');
+
+    // 4. Gráfico Métricas Quantitativas Específicas
+    const metricItems = [
+        { label: "David K. Lewis (Verbetes SEP pós-1900)", value: 307, displayValue: "307 verbetes", color: "#10b981" },
+        { label: "W.V.O. Quine (Estimativa SEP pós-1900)", value: 265, displayValue: "2º lugar SEP", color: "#10b981" },
+        { label: "Hilary Putnam (Estimativa SEP pós-1900)", value: 240, displayValue: "3º lugar SEP", color: "#10b981" },
+        { label: "Karl Marx (Voto Popular BBC Radio 4)", value: 27.9, displayValue: "27,9% de >30 mil votos", color: "#f59e0b" }
+    ];
+    renderBarChart('chart-metricas', metricItems, '#10b981');
+
+    // 5. Gráfico por Tipo de Fonte
+    const countByTipo = {};
+    filtered.forEach(e => {
+        const t = mapFontes[e.id_fonte].tipo;
+        countByTipo[t] = (countByTipo[t] || 0) + 1;
+    });
+    const tipoItems = Object.entries(countByTipo)
+        .sort((a, b) => b[1] - a[1])
+        .map(([tipo, count]) => ({
+            label: tipo,
+            value: count,
+            displayValue: `${count} registros`
+        }));
+    renderBarChart('chart-fontes', tipoItems, '#f43f5e');
+
+    // 6. Tabela Fato (Evidências)
+    const tbodyEvd = document.getElementById('tbody-evidencias');
+    tbodyEvd.innerHTML = '';
+    filtered.forEach(e => {
+        const fil = mapFilosofos[e.id_filosofo];
+        const fnt = mapFontes[e.id_fonte];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><span style="color: var(--text-secondary); font-family: monospace;">${e.id}</span></td>
+            <td><strong>${fil.nome}</strong><br><span style="font-size:0.75rem; color: var(--text-secondary);">${fil.periodo}</span></td>
+            <td><span class="pill ${e.isTop1 ? 'pill-emerald' : 'pill-blue'}">${e.posicao}</span></td>
+            <td>${e.valor}</td>
+            <td><a href="${fnt.url}" target="_blank" class="ext-link">${fnt.titulo} ↗</a></td>
+            <td><span class="pill pill-purple">${fnt.tipo}</span></td>
+            <td style="color: var(--text-secondary);">${e.obs}</td>
+        `;
+        tbodyEvd.appendChild(tr);
+    });
+
+    // 7. Dimensão Filósofos (filtrados pelos que aparecem ou todos se sem filtro específico)
+    const activeFilIds = new Set(filtered.map(e => e.id_filosofo));
+    const gridFil = document.getElementById('grid-filosofos');
+    gridFil.innerHTML = '';
+    dimFilosofos
+        .filter(f => activeFilIds.size === 0 || activeFilIds.has(f.id))
+        .forEach(f => {
+            const aparicoes = countByFil[f.id] || 0;
+            const card = document.createElement('div');
+            card.className = 'info-card';
+            card.innerHTML = `
+                <div class="info-card-header">
+                    <h4>${f.nome}</h4>
+                    <span class="pill pill-blue">${aparicoes} ${aparicoes === 1 ? 'evidência' : 'evidências'}</span>
+                </div>
+                <p><strong>Teoria Principal:</strong> ${f.teoria}</p>
+                <p><strong>Obra Emblemática:</strong> <em>${f.obra}</em></p>
+                <div class="meta-row">
+                    <span>${f.nascimento_morte}</span> • <span>${f.periodo}</span> • <span>${f.tradicao}</span>
+                </div>
+            `;
+            gridFil.appendChild(card);
+        });
+
+    // 8. Dimensão Fontes
+    const tbodyFnt = document.getElementById('tbody-fontes');
+    tbodyFnt.innerHTML = '';
+    dimFontes.forEach(f => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><span style="color: var(--text-secondary); font-family: monospace;">${f.id}</span></td>
+            <td><strong>${f.titulo}</strong></td>
+            <td><span class="pill pill-amber">${f.tipo}</span></td>
+            <td>${f.ano}</td>
+            <td style="color: var(--text-secondary);">${f.metodologia}</td>
+            <td><a href="${f.url}" target="_blank" class="ext-link">Abrir Fonte ↗</a></td>
+        `;
+        tbodyFnt.appendChild(tr);
+    });
+
+    // 9. Dimensão Teses
+    const gridTeses = document.getElementById('grid-teses');
+    gridTeses.innerHTML = '';
+    dimTeses.forEach(t => {
+        const isCritica = t.id === 'TES-06';
+        const card = document.createElement('div');
+        card.className = 'info-card';
+        if (isCritica) card.style.borderColor = 'rgba(245, 158, 11, 0.5)';
+        card.innerHTML = `
+            <div class="info-card-header">
+                <h4>${t.titulo}</h4>
+                <span class="pill ${isCritica ? 'pill-amber' : 'pill-purple'}">${t.categoria}</span>
+            </div>
+            <p>${t.descricao}</p>
+            <div class="meta-row">
+                <span><strong>Referência:</strong> ${t.autor}</span>
+            </div>
+        `;
+        gridTeses.appendChild(card);
+    });
+}
+
+// Eventos de Navegação por Abas
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+});
+
+// Eventos de Filtros
+['filter-periodo', 'filter-tipo-fonte', 'filter-filosofo'].forEach(id => {
+    document.getElementById(id).addEventListener('change', updateDashboard);
+});
+document.getElementById('filter-busca').addEventListener('input', updateDashboard);
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+    document.getElementById('filter-periodo').value = 'ALL';
+    document.getElementById('filter-tipo-fonte').value = 'ALL';
+    document.getElementById('filter-filosofo').value = 'ALL';
+    document.getElementById('filter-busca').value = '';
+    updateDashboard();
+});
+
+// Boot
+initFilters();
+updateDashboard();
+</script>
+
+</body>
+</html>
